@@ -13,9 +13,9 @@
 **Um multiview de transmissão para o OBS Studio: todas as cenas ao vivo, medidores de áudio e blocos de NO AR / REC / relógio / mixer na mesma grade.**
 **Um multiview de transmissão para o OBS Studio: todas as cenas ao vivo, medidores de áudio e blocos de NO AR / REC / relógio / mixer na mesma grade.**
 
-[![Compilação](https://github.com/angeloruggieridj/obs-multiview-pro/actions/workflows/build.yml/badge.svg)](https://github.com/angeloruggieridj/obs-multiview-pro/actions/workflows/build.yml)
-[![Última versão](https://img.shields.io/github/v/release/angeloruggieridj/obs-multiview-pro?sort=date)](https://github.com/angeloruggieridj/obs-multiview-pro/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/angeloruggieridj/obs-multiview-pro/total)](https://github.com/angeloruggieridj/obs-multiview-pro/releases)
+[![Compilação](https://github.com/WieserchGT/OBS-Professional-Multiview/actions/workflows/build.yml/badge.svg)](https://github.com/WieserchGT/OBS-Professional-Multiview/actions/workflows/build.yml)
+[![Última versão](https://img.shields.io/github/v/release/WieserchGT/OBS-Professional-Multiview?sort=date)](https://github.com/WieserchGT/OBS-Professional-Multiview/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/WieserchGT/OBS-Professional-Multiview/total)](https://github.com/WieserchGT/OBS-Professional-Multiview/releases)
 [![Licença: GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 
 ![OBS Studio](https://img.shields.io/badge/OBS%20Studio-32.1%2B-302E31?logo=obsstudio&logoColor=white)
@@ -50,7 +50,7 @@
 - **Edição no local**: clique, clique duplo, arraste para trocar, menu do botão direito, clique no nome de um bloco para escolher a cena.
 - **Memoriza** a predefinição, as opções e a atribuição de blocos por janela e por coleção de cenas.
 - **Leve**: nada é alocado por quadro no caminho de desenho; com os medidores desligados, não há processamento de áudio.
-- **Idiomas**: espanhol (a alternativa padrão) e inglês, seguindo o idioma do OBS.
+- **Idiomas**: espanhol (o idioma padrão, com fallback integrado) e inglês, seguindo o idioma do OBS.
 
 ### Predefinições
 
@@ -63,15 +63,15 @@
 
 ### Instalação
 
-Baixe o arquivo zip do seu sistema em [Releases](https://github.com/angeloruggieridj/obs-multiview-pro/releases) e extraia-o na pasta de plugins. Feche o OBS antes. Requer OBS Studio 32.1 ou mais recente (testado nas versões 32.2 e 33.0.0).
+Baixe o arquivo zip do seu sistema em [Releases](https://github.com/WieserchGT/OBS-Professional-Multiview/releases/tag/v1.2.1) e extraia-o na pasta de plugins. Feche o OBS antes. Requer OBS Studio 32.1 ou mais recente (testado nas versões 32.2 e 33.0.0).
 
 | Sistema operacional | Zip | Extrair em |
 | --- | --- | --- |
-| Windows, OBS 33 ou mais recente | `…-windows-x64-obs33.zip` | `C:\ProgramData\obs-studio\plugins\` |
-| Windows, OBS 32.1 ou 32.2 | `…-windows-x64-obs32.zip` | `C:\ProgramData\obs-studio\plugins\` |
-| macOS | `…-macos-universal.zip` | `~/Library/Application Support/obs-studio/plugins/` |
-| Linux, Ubuntu 26.04, OBS 33 ou mais recente | `…-ubuntu-26.04-x86_64-obs33.zip` | `~/.local/share/obs-studio/plugins/` |
-| Linux, Ubuntu 24.04, OBS 32.1 ou 32.2 | `…-ubuntu-24.04-x86_64.zip` | `~/.config/obs-studio/plugins/` |
+| Windows, OBS 33 ou mais recente | `obs-multiview-pro-1.2.1-windows-x64-obs33.zip` | `C:\ProgramData\obs-studio\plugins\` |
+| Windows, OBS 32.1 ou 32.2 | `obs-multiview-pro-1.2.1-windows-x64-obs32.zip` | `C:\ProgramData\obs-studio\plugins\` |
+| macOS | `obs-multiview-pro-1.2.1-macos-universal.zip` | `~/Library/Application Support/obs-studio/plugins/` |
+| Linux, Ubuntu 26.04, OBS 33 ou mais recente | `obs-multiview-pro-1.2.1-ubuntu-26.04-x86_64-obs33.zip` | `~/.local/share/obs-studio/plugins/` |
+| Linux, Ubuntu 24.04, OBS 32.1 ou 32.2 | `obs-multiview-pro-1.2.1-ubuntu-24.04-x86_64.zip` | `~/.config/obs-studio/plugins/` |
 
 Os arquivos incluem os arquivos de localização. Mantenha-os na pasta de dados do plugin: `obs-multiview-pro/data/locale/` no Windows e Linux, ou `obs-multiview-pro.plugin/Contents/Resources/locale/` no macOS. `en-US.ini` e `es-ES.ini` devem permanecer nessa pasta.
 
@@ -125,4 +125,4 @@ O CMake baixa o OBS, suas dependências e o Qt no Windows e macOS. No Ubuntu, in
 
 GPL-2.0-or-later, consulte [LICENSE](LICENSE).
 
-[Problemas](https://github.com/angeloruggieridj/obs-multiview-pro/issues) · [Segurança](SECURITY.md) · [Registro de alterações](CHANGELOG.md) · [Como contribuir](CONTRIBUTING.md)
+[Problemas](https://github.com/WieserchGT/OBS-Professional-Multiview/issues) · [Segurança](SECURITY.md) · [Registro de alterações](CHANGELOG.md) · [Como contribuir](CONTRIBUTING.md)
