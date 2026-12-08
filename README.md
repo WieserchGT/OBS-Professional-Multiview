@@ -2,8 +2,16 @@
 
 # 🖥️ Multiview Pro for OBS
 
+<div align="center">
+
+[![English](https://img.shields.io/badge/English-EN-2980b9?style=for-the-badge)](README.md)
+[![Español](https://img.shields.io/badge/Espa%C3%B1ol-ES-c0392b?style=for-the-badge)](README.es.md)
+[![Português](https://img.shields.io/badge/Portugu%C3%AAs-PT-27ae60?style=for-the-badge)](README.pt.md)
+
+</div>
+
 **A broadcast-style multiview for OBS Studio: every scene live, audio meters, and ON AIR / REC / clock / mixer tiles in the same grid.**
-**Un multiview da regia per OBS Studio: tutte le scene in diretta, meter audio e riquadri IN ONDA / REC / orologio / mixer nella stessa griglia.**
+**A broadcast-style multiview for OBS Studio: every scene live, audio meters, and ON AIR / REC / clock / mixer tiles in the same grid.**
 
 [![Build](https://github.com/angeloruggieridj/obs-multiview-pro/actions/workflows/build.yml/badge.svg)](https://github.com/angeloruggieridj/obs-multiview-pro/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/angeloruggieridj/obs-multiview-pro?sort=date)](https://github.com/angeloruggieridj/obs-multiview-pro/releases/latest)
