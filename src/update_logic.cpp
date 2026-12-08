@@ -11,7 +11,7 @@
 
 namespace {
 
-constexpr const char *kReleasePrefix = "https://github.com/angeloruggieridj/obs-multiview-pro/";
+constexpr const char *kReleasePrefix = "https://github.com/WieserchGT/multiview-obs/";
 constexpr size_t kMaxUrlLength = 2048;
 
 bool is_digit(char c)

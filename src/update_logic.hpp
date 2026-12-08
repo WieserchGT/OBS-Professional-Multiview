@@ -160,7 +160,7 @@ bool should_auto_check(int64_t now, int64_t last_check, bool enabled, bool strea
 
 /* ---- Addresses --------------------------------------------------------------- */
 
-/* Only "https://github.com/angeloruggieridj/obs-multiview-pro/..." with a
+/* Only "https://github.com/WieserchGT/multiview-obs/..." with a
  * plain path (no "..", no "//", no backslash, no spaces or control
  * characters, no user info, no port). */
 bool is_allowed_release_url(const std::string &url);

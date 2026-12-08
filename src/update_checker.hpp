@@ -24,7 +24,7 @@ struct FetchResult {
 };
 
 /* One HTTPS GET of
- *   https://api.github.com/repos/angeloruggieridj/obs-multiview-pro/releases?per_page=10
+ *   https://api.github.com/repos/WieserchGT/multiview-obs/releases?per_page=10
  * through the libcurl that OBS itself ships (OBS's Qt has no TLS backend on
  * Windows). Headers: Accept, X-GitHub-Api-Version (what GitHub asks for), a
  * fixed "Accept-Language: en" and User-Agent "obs-multiview-pro/<version>": no

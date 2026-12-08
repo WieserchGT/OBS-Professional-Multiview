@@ -22,7 +22,7 @@
 
 namespace {
 
-constexpr const char *kApiUrl = "https://api.github.com/repos/angeloruggieridj/obs-multiview-pro/releases?per_page=10";
+constexpr const char *kApiUrl = "https://api.github.com/repos/WieserchGT/multiview-obs/releases?per_page=10";
 constexpr size_t kMaxResponseBytes = 1024 * 1024;
 constexpr long kConnectTimeoutS = 10;
 constexpr long kLowSpeedTimeS = 10; /* below 1 byte/s for this long: aborted */

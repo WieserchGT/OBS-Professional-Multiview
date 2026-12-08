@@ -70,7 +70,7 @@ uint32_t from_qcolor(const QColor &c)
 
 QPointer<SettingsDialog> g_dialog; /* UI thread only */
 
-constexpr const char *kReleaseTagUrl = "https://github.com/angeloruggieridj/obs-multiview-pro/releases/tag/";
+constexpr const char *kReleaseTagUrl = "https://github.com/WieserchGT/multiview-obs/releases/tag/";
 
 /* Release notes come from the network: nothing they reference is ever loaded
  * (images, style sheets, other documents), and links are only reported

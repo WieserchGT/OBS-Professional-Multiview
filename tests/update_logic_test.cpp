@@ -36,7 +36,7 @@ static ReleaseInfo rel(const std::string &tag, bool pre = false, bool draft = fa
 	r.tag = tag;
 	r.name = tag;
 	r.notes = notes.empty() ? "Notes of " + tag : notes;
-	r.html_url = "https://github.com/angeloruggieridj/obs-multiview-pro/releases/tag/" + tag;
+	r.html_url = "https://github.com/WieserchGT/multiview-obs/releases/tag/" + tag;
 	r.published_at = "2026-10-21T10:00:00Z";
 	r.prerelease = pre;
 	r.draft = draft;
@@ -284,7 +284,7 @@ TEST_CASE("state_update_evaluate")
 	UpdateState s = evaluate_releases(list, "1.0.0", false, kText);
 	CHECK(s.status == UpdateStatus::UpdateAvailable);
 	CHECK(s.latest == "v1.1.0");
-	CHECK(s.url == "https://github.com/angeloruggieridj/obs-multiview-pro/releases/tag/v1.1.0");
+	CHECK(s.url == "https://github.com/WieserchGT/multiview-obs/releases/tag/v1.1.0");
 	CHECK(s.changelog.find("## v1.1.0") != std::string::npos);
 	CHECK(s.changelog.find("v1.0.0") == std::string::npos);
 
@@ -433,38 +433,39 @@ TEST_CASE("state_update_auto_check_schedule")
 
 TEST_CASE("state_update_release_url_allow_list")
 {
-	CHECK(is_allowed_release_url("https://github.com/angeloruggieridj/obs-multiview-pro/releases/tag/v1.1.0"));
-	CHECK(is_allowed_release_url("https://github.com/angeloruggieridj/obs-multiview-pro/releases"));
-	CHECK(is_allowed_release_url("https://github.com/angeloruggieridj/obs-multiview-pro/compare/v1.0.0...v1.1.0"));
-	CHECK(is_allowed_release_url("https://github.com/angeloruggieridj/obs-multiview-pro/issues/3#issuecomment-1"));
+	CHECK(is_allowed_release_url("https://github.com/WieserchGT/multiview-obs/releases/tag/v1.1.0"));
+	CHECK(is_allowed_release_url("https://github.com/WieserchGT/multiview-obs/releases"));
+	CHECK(is_allowed_release_url("https://github.com/WieserchGT/multiview-obs/compare/v1.0.0...v1.1.0"));
+	CHECK(is_allowed_release_url("https://github.com/WieserchGT/multiview-obs/issues/3#issuecomment-1"));
+	CHECK_FALSE(is_allowed_release_url("https://github.com/angeloruggieridj/obs-multiview-pro/releases/tag/v1.1.0"));
 
 	const char *bad[] = {"",
-			     "http://github.com/angeloruggieridj/obs-multiview-pro/releases",
-			     "HTTPS://github.com/angeloruggieridj/obs-multiview-pro/releases",
-			     "https://github.com/angeloruggieridj/obs-multiview-pro",
-			     "https://github.com/angeloruggieridj/obs-multiview-pro-evil/releases",
+			     "http://github.com/WieserchGT/multiview-obs/releases",
+			     "HTTPS://github.com/WieserchGT/multiview-obs/releases",
+			     "https://github.com/WieserchGT/multiview-obs",
+			     "https://github.com/WieserchGT/multiview-obs-evil/releases",
 			     "https://github.com/someone/obs-multiview-pro/releases",
-			     "https://github.com.evil.example/angeloruggieridj/obs-multiview-pro/",
-			     "https://evil.example/https://github.com/angeloruggieridj/obs-multiview-pro/",
-			     "https://user@github.com/angeloruggieridj/obs-multiview-pro/releases",
-			     "https://github.com:8443/angeloruggieridj/obs-multiview-pro/releases",
-			     "https://GitHub.com/angeloruggieridj/obs-multiview-pro/releases",
-			     "https://github.com/angeloruggieridj/obs-multiview-pro/../../evil",
-			     "https://github.com/angeloruggieridj/obs-multiview-pro/%2e%2e/evil",
-			     "https://github.com/angeloruggieridj/obs-multiview-pro//evil.example",
-			     "https://github.com/angeloruggieridj/obs-multiview-pro/a\\b",
-			     "https://github.com/angeloruggieridj/obs-multiview-pro/a b",
-			     "https://github.com/angeloruggieridj/obs-multiview-pro/a\nb",
-			     "https://github.com/angeloruggieridj/obs-multiview-pro/a\tb",
+			     "https://github.com.evil.example/WieserchGT/multiview-obs/",
+			     "https://evil.example/https://github.com/WieserchGT/multiview-obs/",
+			     "https://user@github.com/WieserchGT/multiview-obs/releases",
+			     "https://github.com:8443/WieserchGT/multiview-obs/releases",
+			     "https://GitHub.com/WieserchGT/multiview-obs/releases",
+			     "https://github.com/WieserchGT/multiview-obs/../../evil",
+			     "https://github.com/WieserchGT/multiview-obs/%2e%2e/evil",
+			     "https://github.com/WieserchGT/multiview-obs//evil.example",
+			     "https://github.com/WieserchGT/multiview-obs/a\\b",
+			     "https://github.com/WieserchGT/multiview-obs/a b",
+			     "https://github.com/WieserchGT/multiview-obs/a\nb",
+			     "https://github.com/WieserchGT/multiview-obs/a\tb",
 			     "javascript:alert(1)",
 			     "file:///C:/Windows/System32/calc.exe",
-			     " https://github.com/angeloruggieridj/obs-multiview-pro/releases"};
+			     " https://github.com/WieserchGT/multiview-obs/releases"};
 	for (const char *b : bad) {
 		INFO("url: \"" << b << "\"");
 		CHECK_FALSE(is_allowed_release_url(b));
 	}
-	CHECK_FALSE(is_allowed_release_url(std::string("https://github.com/angeloruggieridj/obs-multiview-pro/a\0b", 58)));
-	CHECK_FALSE(is_allowed_release_url("https://github.com/angeloruggieridj/obs-multiview-pro/" + std::string(5000, 'a')));
+	CHECK_FALSE(is_allowed_release_url(std::string("https://github.com/WieserchGT/multiview-obs/a\0b", 46)));
+	CHECK_FALSE(is_allowed_release_url("https://github.com/WieserchGT/multiview-obs/" + std::string(5000, 'a')));
 }
 
 TEST_CASE("state_update_redirect_allow_list")

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Español como idioma predeterminado; se elimina el italiano.
+- Se corrigen las claves de traducción sin resolver y se añade un fallback español embebido si OBS no encuentra los archivos de locale.
+
 ## 1.2.0
 
 - Runs on OBS Studio 33.0.0 (runtime-tested on Windows 11, Direct3D 11); still needs OBS 32.1 or newer.
