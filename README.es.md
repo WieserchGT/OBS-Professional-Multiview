@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🖥️ Multiview Pro para OBS
+# 🖥️ OBS-Professional-Multiview
 
 <div align="center">
 
