@@ -20,8 +20,8 @@
 #include "update_manager.hpp"
 
 OBS_DECLARE_MODULE()
-/* Texts: data/locale/<lang>.ini, English for whatever a translation lacks. */
-OBS_MODULE_USE_DEFAULT_LOCALE("obs-multiview-pro", "en-US")
+/* Texts: data/locale/<lang>.ini, Spanish for whatever a translation lacks. */
+OBS_MODULE_USE_DEFAULT_LOCALE("obs-multiview-pro", "es-ES")
 
 /* All state below is touched on the Qt UI thread only (load, menu trigger,
  * frontend events and unload all run there). */
@@ -148,7 +148,7 @@ static void log_locale()
 {
 	const char *text = nullptr;
 	if (!obs_module_get_string("Tools.Multiview", &text)) {
-		obs_log(LOG_WARNING, "locale files not found: menus show text keys instead of texts");
+		obs_log(LOG_WARNING, "locale files not found: using embedded Spanish fallback");
 		return;
 	}
 	const char *language = obs_get_locale();

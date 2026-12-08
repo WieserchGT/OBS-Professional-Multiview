@@ -14,7 +14,7 @@
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-lightgrey)
 ![Tested](https://img.shields.io/badge/runtime%20tested-Windows%2011-informational)
 
-[English](#english) · [Italiano](#italiano)
+[English](#english)
 
 <img src="docs/images/02-status8.png" alt="Multiview Pro with ON AIR, REC, clock and mixer tiles" width="860">
 
@@ -42,7 +42,7 @@
 - **Editing in place**: click, double-click, drag to swap, right-click menu, click a tile name to pick its scene.
 - **Remembers** preset, options and tile assignments per window and per scene collection.
 - **Light**: nothing allocated per frame in the draw path; meters off means no audio work.
-- **Languages**: English and Italian, following the OBS language.
+- **Languages**: Spanish (the default fallback) and English, following the OBS language.
 
 ### Presets
 
@@ -64,6 +64,8 @@ Download the zip for your system from [Releases](https://github.com/angeloruggie
 | macOS | `…-macos-universal.zip` | `~/Library/Application Support/obs-studio/plugins/` |
 | Linux, Ubuntu 26.04, OBS 33 or newer | `…-ubuntu-26.04-x86_64-obs33.zip` | `~/.local/share/obs-studio/plugins/` |
 | Linux, Ubuntu 24.04, OBS 32.1 or 32.2 | `…-ubuntu-24.04-x86_64.zip` | `~/.config/obs-studio/plugins/` |
+
+The archives include the locale files. Keep them in the plugin's data folder: `obs-multiview-pro/data/locale/` on Windows and Linux, or `obs-multiview-pro.plugin/Contents/Resources/locale/` on macOS. Both `en-US.ini` and `es-ES.ini` must remain there.
 
 `SHA256SUMS.txt` lists the checksums. The binaries are not signed: on macOS allow the plugin in *System Settings → Privacy & Security*, or run `xattr -dr com.apple.quarantine obs-multiview-pro.plugin`. The Linux zips are for Ubuntu with the OBS Studio PPA (not Flatpak or Snap); OBS 33 supports Ubuntu 26.04 and newer only.
 
@@ -116,90 +118,3 @@ CMake downloads OBS, its dependencies and Qt on Windows and macOS. On Ubuntu ins
 GPL-2.0-or-later, see [LICENSE](LICENSE).
 
 [Issues](https://github.com/angeloruggieridj/obs-multiview-pro/issues) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
-
----
-
-## Italiano
-
-**Indice:** [Funzionalità](#funzionalità) · [Preset](#preset) · [Installazione](#installazione) · [Uso](#uso) · [Impostazioni e aggiornamenti](#impostazioni-e-aggiornamenti) · [Limiti](#limiti) · [Compilare](#compilare-dai-sorgenti) · [Licenza](#licenza)
-
-### Funzionalità
-
-- **Aspetto nativo**: stessi riquadri, contorni, margini di sicurezza e nomi delle scene della vista multipla di OBS; ogni scena è aggiornata a ogni frame.
-- **Audio**: meter stereo con scala in dB su programma e anteprima; meter sottili L/R su ogni riquadro scena (la sorgente audio più forte della scena); un riquadro mixer con le sorgenti audio della scena in programma (e di quella in anteprima in modalità studio) e i dispositivi audio globali.
-- **Riquadri di stato**: IN ONDA (tempo, bitrate, frame persi, connessione, servizio), REC (tempo, file, dimensione), orologio.
-- **Modifica sul posto**: clic, doppio clic, trascinamento per scambiare, menu col tasto destro, clic sul nome per scegliere la scena.
-- **Ricorda** preset, opzioni e assegnazioni per finestra e per collezione di scene.
-- **Leggero**: il disegno non alloca memoria a ogni frame; con i meter spenti non c'è lavoro audio.
-- **Lingue**: italiano e inglese, secondo la lingua di OBS.
-
-### Preset
-
-| Famiglia | Scene | Riquadri |
-| --- | --- | --- |
-| Solo scene | 4 · 8 · 16 · 24 · 32 | programma, anteprima, scene (8 e 24 identici a quelli di OBS) |
-| Con stato | 4 · 12 · 20 · 28 | programma, anteprima, scene, IN ONDA, REC, orologio, mixer |
-
-### Installazione
-
-Scarica lo zip per il tuo sistema da [Releases](https://github.com/angeloruggieridj/obs-multiview-pro/releases) ed estrailo nella cartella dei plugin, a OBS chiuso. Serve OBS Studio 32.1 o successivo (provato su 32.2 e 33.0.0).
-
-| Sistema | Zip | Estrai in |
-| --- | --- | --- |
-| Windows, OBS 33 o successivo | `…-windows-x64-obs33.zip` | `C:\ProgramData\obs-studio\plugins\` |
-| Windows, OBS 32.1 o 32.2 | `…-windows-x64-obs32.zip` | `C:\ProgramData\obs-studio\plugins\` |
-| macOS | `…-macos-universal.zip` | `~/Library/Application Support/obs-studio/plugins/` |
-| Linux, Ubuntu 26.04, OBS 33 o successivo | `…-ubuntu-26.04-x86_64-obs33.zip` | `~/.local/share/obs-studio/plugins/` |
-| Linux, Ubuntu 24.04, OBS 32.1 o 32.2 | `…-ubuntu-24.04-x86_64.zip` | `~/.config/obs-studio/plugins/` |
-
-`SHA256SUMS.txt` contiene i checksum. I binari non sono firmati: su macOS consenti il plugin in *Impostazioni di Sistema → Privacy e sicurezza*, oppure esegui `xattr -dr com.apple.quarantine obs-multiview-pro.plugin`. Gli zip per Linux sono per Ubuntu con il PPA di OBS Studio (non Flatpak né Snap); OBS 33 supporta solo Ubuntu 26.04 e successive.
-
-I due zip per Windows contengono lo stesso plugin e cambiano solo la struttura delle cartelle: OBS 33 legge `obs-multiview-pro\obs-multiview-pro.dll` e segna la vecchia struttura `bin\64bit` come *Legacy*, OBS 32 legge solo `bin\64bit`. Installane uno solo; passando da OBS 32 a 33 elimina prima la vecchia cartella `obs-multiview-pro` ed estrai lo zip per OBS 33. Lo zip per Ubuntu 26.04 è compilato contro OBS 33 (il PPA lì offre solo OBS 33) e OBS 32 lo rifiuta: su Linux chi usa OBS 32 prende lo zip per Ubuntu 24.04. La cartella Linux della struttura nuova è ricavata dal codice sorgente di OBS 33, non ancora dalla documentazione di OBS.
-
-### Uso
-
-Apri **Strumenti → Multiview** (puoi aprire più finestre), poi clicca col tasto destro sulla finestra.
-
-| Azione | Risultato |
-| --- | --- |
-| Clic su un riquadro scena | Modalità studio: imposta l'anteprima. Altrimenti: imposta il programma |
-| Doppio clic (modalità studio) | Anteprima, poi transizione al programma |
-| Trascina un riquadro su un altro | Scambia le due scene |
-| Tasto destro | Layout, assegna/rimuovi scena, meter, meter sui riquadri delle scene, margini di sicurezza, sempre in primo piano, impostazioni |
-| Clic sul nome di un riquadro | Sceglie la scena di quel riquadro |
-
-Le scene con *Mostra in Vista multipla* disattivato vengono saltate, come nella vista multipla di OBS.
-
-### Impostazioni e aggiornamenti
-
-**Strumenti → Impostazioni Multiview…** (o tasto destro → *Impostazioni…*):
-
-- **Aspetto**: colore del bordo (la cornice sotto i riquadri), opacità delle etichette (predefinita 50%; con 0 le etichette spariscono e non si può più cliccare sul nome), opacità dei meter (predefinita 100%), meter audio sui riquadri delle scene (attivi per impostazione predefinita, visibili dove i meter della finestra sono accesi), finestre Multiview sempre in primo piano (disattivate per impostazione predefinita; la finestra delle impostazioni resta sopra di loro). Le modifiche si vedono subito in tutte le finestre.
-- **Aggiornamenti**: *Controlla aggiornamenti* subito, oppure in automatico una volta al giorno (attivo per impostazione predefinita, mai durante una diretta o una registrazione). Se c'è una versione nuova compaiono le novità e *Apri pagina di download*; *Salta questa versione* sospende l'avviso. Il controllo automatico non apre mai finestre: scrive una riga nel log e aggiunge la voce *Aggiornamento disponibile* al menu.
-- **Privacy**: ogni controllo è una sola richiesta HTTPS ad `api.github.com` che invia solo la versione del plugin nello User-Agent (GitHub vede il tuo IP, come in ogni connessione). Il plugin non scarica né installa nulla. Per disattivarlo togli la spunta a *Controlla gli aggiornamenti automaticamente*. Dettagli in [SECURITY.md](SECURITY.md).
-
-### Limiti
-
-- Provato in esecuzione solo su **Windows 11 con OBS 32.2 e 33.0.0** (Direct3D 11). Le build per macOS e Linux compilano e passano i test unitari in CI ma non sono mai state avviate: le segnalazioni sono benvenute.
-- Linux con Wayland: lo zip per Ubuntu 24.04 lascia la finestra vuota (serve Qt 6.9, quella build usa la 6.4); avvia OBS con `QT_QPA_PLATFORM=xcb`. Lo zip per Ubuntu 26.04 è compilato con Qt 6.10 e includono il percorso Wayland, non ancora provato in esecuzione.
-- Meter: il programma segue il mix del programma (traccia 1); l'anteprima e i riquadri scena mostrano la sorgente audio più forte della loro scena (dopo il fader; le sorgenti audio che il mixer di OBS elenca per una scena, più quelle delle scene annidate e dei gruppi). Una scena non ha audio proprio: le sorgenti che suonano solo in onda (file multimediali con *Riavvia la riproduzione quando la fonte torna attiva*) restano mute fuori onda. Al massimo 128 sorgenti con meter per finestra (mixer, anteprima, poi i riquadri in ordine); le altre sono segnalate nel log di OBS.
-- Riquadro mixer: al massimo 7 sorgenti oltre a PGM (prima i dispositivi globali, poi la scena in programma, poi quella in anteprima); le altre restano fuori e il log di OBS lo segnala.
-- *CACHE* mostra la congestione dell'uscita (OBS non ha un indicatore di cache). Nessun riquadro per lo stato NDI.
-- Ogni finestra Multiview aperta misura le sue sorgenti per conto proprio (un volmeter per sorgente per finestra); una finestra nascosta o ridotta a icona non fa lavoro audio.
-- Con *sempre in primo piano* le finestre di OBS (proprietà, impostazioni) possono aprirsi dietro la vista multipla, come con i proiettori di OBS tenuti in primo piano.
-
-### Compilare dai sorgenti
-
-```
-cmake --preset windows-x64        # oppure macos | ubuntu-x86_64
-cmake --build --preset windows-x64
-ctest --test-dir build_x64 -C RelWithDebInfo
-```
-
-Su Windows e macOS CMake scarica OBS, le dipendenze e Qt. Su Ubuntu installa prima `libobs-dev`, `qt6-base-dev`, `qt6-base-private-dev` e `libcurl4-openssl-dev`. Altri dettagli in [docs/ci-notes.md](docs/ci-notes.md) e [docs/dev-environment-notes.md](docs/dev-environment-notes.md). Per aggiungere una lingua vedi [CONTRIBUTING.md](CONTRIBUTING.md).
-
-### Licenza
-
-GPL-2.0-or-later, vedi [LICENSE](LICENSE).
-
-[Issues](https://github.com/angeloruggieridj/obs-multiview-pro/issues) · [Sicurezza](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contribuire](CONTRIBUTING.md)

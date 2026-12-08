@@ -103,6 +103,7 @@ jobs:
           # Locale files of an artifact (rundir layout obs-multiview-pro/locale/).
           copy_locale() {
             test -f "$1/obs-multiview-pro/locale/en-US.ini" || { echo "::error::$1 has no obs-multiview-pro/locale/en-US.ini"; exit 1; }
+            test -f "$1/obs-multiview-pro/locale/es-ES.ini" || { echo "::error::$1 has no obs-multiview-pro/locale/es-ES.ini"; exit 1; }
             cp "$1"/obs-multiview-pro/locale/*.ini "$2/obs-multiview-pro/data/locale/"
           }
 

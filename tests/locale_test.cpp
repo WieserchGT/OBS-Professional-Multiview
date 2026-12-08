@@ -6,8 +6,8 @@
 //
 //  - Every locale key used in src/ exists in en-US.ini, and every en-US key is
 //    used (no dead text).
-//  - Every other locale only has en-US keys, and it-IT.ini translates all of
-//    them (OBS would silently fall back to English).
+//  - Every locale only has en-US keys, and es-ES.ini translates all of them
+//    (OBS falls back to the default locale for missing translations).
 //  - Placeholders (%1 %2 ...), '&' accelerators and \n line breaks match the
 //    English value.
 //  - The files follow the syntax OBS's text lookup reads (libobs
@@ -17,6 +17,7 @@
 //  - Heuristic: no user-visible literal left in src/ (see kAllowedLiterals).
 
 #include "doctest.h"
+#include "i18n_lookup.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -405,7 +406,8 @@ TEST_CASE("locale_files_parse")
 {
 	const std::vector<Locale> all = all_locales();
 	REQUIRE_MESSAGE(find_locale(all, "en-US") != nullptr, "data/locale/en-US.ini is missing");
-	REQUIRE_MESSAGE(find_locale(all, "it-IT") != nullptr, "data/locale/it-IT.ini is missing");
+	REQUIRE_MESSAGE(find_locale(all, "es-ES") != nullptr, "data/locale/es-ES.ini is missing");
+	CHECK(find_locale(all, "it-IT") == nullptr);
 	std::vector<std::string> errors;
 	for (const Locale &l : all)
 		errors.insert(errors.end(), l.errors.begin(), l.errors.end());
@@ -433,12 +435,35 @@ TEST_CASE("locale_translations_match_english")
 						   shape(kv.second) + " vs en-US " + shape(it->second) + ")");
 		}
 	}
-	/* Italian is complete: a missing key would show English without a word. */
-	if (const Locale *it = find_locale(all, "it-IT"))
+	/* Spanish is complete: a missing key would show the fallback without a word. */
+	if (const Locale *es = find_locale(all, "es-ES"))
 		for (const auto &kv : en->values)
-			if (!it->values.count(kv.first))
-				problems.push_back("it-IT: " + kv.first + " is not translated");
+			if (!es->values.count(kv.first))
+				problems.push_back("es-ES: " + kv.first + " is not translated");
 	CHECK_MESSAGE(problems.empty(), join(problems));
+}
+
+TEST_CASE("locale_values_are_not_raw_keys")
+{
+	const std::vector<Locale> all = all_locales();
+	std::vector<std::string> problems;
+	for (const Locale &l : all)
+		for (const auto &kv : l.values)
+			if (looks_like_key(kv.second))
+				problems.push_back(l.name + ": " + kv.first + " displays a raw key");
+	CHECK_MESSAGE(problems.empty(), join(problems));
+}
+
+TEST_CASE("missing locale files use embedded Spanish fallback")
+{
+	const Locale es = parse_locale(kRoot / "data" / "locale" / "es-ES.ini");
+	const auto fallback = es.values.find("Tile.OnAir");
+	REQUIRE(fallback != es.values.end());
+
+	const std::string key = "Tile.OnAir";
+	const std::string_view resolved = resolve_locale_text(key, key, fallback->second);
+	CHECK(resolved == "EN VIVO");
+	CHECK(resolve_locale_text(key, "On Air", fallback->second) == "On Air");
 }
 
 TEST_CASE("locale_keys_used_in_sources_exist")
@@ -459,6 +484,38 @@ TEST_CASE("locale_keys_used_in_sources_exist")
 	for (const auto &kv : en->values)
 		if (!used.count(kv.first))
 			problems.push_back("en-US.ini: " + kv.first + " is not used in src/");
+	CHECK_MESSAGE(problems.empty(), join(problems));
+}
+
+TEST_CASE("italian_locale_and_project_references_are_removed")
+{
+	CHECK_FALSE(fs::exists(kRoot / "data" / "locale" / "it-IT.ini"));
+
+	std::vector<fs::path> files = {
+		kRoot / "README.md",
+		kRoot / "CONTRIBUTING.md",
+		kRoot / "CMakeLists.txt",
+		kRoot / "CMakePresets.json",
+		kRoot / "buildspec.json",
+	};
+	for (const fs::path &dir : {kRoot / "src", kRoot / "data" / "locale", kRoot / "docs", kRoot / "cmake",
+				    kRoot / ".github" / "workflows", kRoot / ".github" / "scripts"}) {
+		if (!fs::is_directory(dir))
+			continue;
+		for (const fs::directory_entry &entry : fs::recursive_directory_iterator(dir))
+			if (entry.is_regular_file())
+				files.push_back(entry.path());
+	}
+
+	const std::vector<std::string> removed_references = {"it-IT", "it_IT", "Italian", "italian", "Italiano",
+							     "italiano"};
+	std::vector<std::string> problems;
+	for (const fs::path &file : files) {
+		const std::string text = read_file(file);
+		for (const std::string &reference : removed_references)
+			if (text.find(reference) != std::string::npos)
+				problems.push_back(file.lexically_relative(kRoot).string() + ": contains " + reference);
+	}
 	CHECK_MESSAGE(problems.empty(), join(problems));
 }
 

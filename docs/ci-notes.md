@@ -1,68 +1,62 @@
-# Note sulla CI (GitHub Actions)
+# Notas de CI (GitHub Actions)
 
-## Cosa fa il workflow
+## Qué hace el workflow
 
-`.github/workflows/build.yml` parte a ogni `push` su un branch, `pull_request`, a mano (`workflow_dispatch`) e quando lo richiama `release.yml` (`workflow_call`). Tre job indipendenti (un errore su una piattaforma non nasconde le altre, non c'e' `needs`):
+`.github/workflows/build.yml` se ejecuta en cada `push` a una rama, `pull_request`, manualmente (`workflow_dispatch`) y cuando lo invoca `release.yml` (`workflow_call`). Los cuatro jobs son independientes:
 
-| Job | Runner | Preset | Cartella di build | Artifact |
+| Job | Runner | Preset | Directorio de build | Artefacto |
 | --- | --- | --- | --- | --- |
-| `windows` | windows-2022 | `windows-ci-x64` | `build_x64` | `obs-multiview-pro-windows-x64` (dll + pdb + `obs-multiview-pro/locale/*.ini`) |
-| `macos` | macos-15 (Xcode) | `macos-ci` | `build_macos` | `obs-multiview-pro-macos-universal` (zip del bundle `.plugin`, con `Contents/Resources/locale/*.ini`) |
-| `ubuntu` | ubuntu-24.04 | `ubuntu-ci-x86_64` | `build_x86_64` | `obs-multiview-pro-ubuntu-24.04-x86_64` (`.so` + `obs-multiview-pro/locale/*.ini`) |
-| `ubuntu-26` | ubuntu-26.04 | `ubuntu-ci-x86_64` | `build_x86_64` | `obs-multiview-pro-ubuntu-26.04-x86_64` (usato dalla release per lo zip Ubuntu 26.04 per OBS 33) |
+| `windows` | windows-2022 | `windows-ci-x64` | `build_x64` | `obs-multiview-pro-windows-x64` (DLL, PDB y `obs-multiview-pro/locale/*.ini`) |
+| `macos` | macos-15 (Xcode) | `macos-ci` | `build_macos` | `obs-multiview-pro-macos-universal` (ZIP del bundle `.plugin`, con `Contents/Resources/locale/*.ini`) |
+| `ubuntu` | ubuntu-24.04 | `ubuntu-ci-x86_64` | `build_x86_64` | `obs-multiview-pro-ubuntu-24.04-x86_64` (`.so` y `obs-multiview-pro/locale/*.ini`) |
+| `ubuntu-26` | ubuntu-26.04 | `ubuntu-ci-x86_64` | `build_x86_64` | `obs-multiview-pro-ubuntu-26.04-x86_64` (se usa para el ZIP de Ubuntu 26.04 para OBS 33) |
 
-`ubuntu-26`: OBS 33 non supporta piu' Ubuntu 24.04 e il suo PPA punta a 26.04 (Qt >= 6.10, quindi il ramo Wayland di `multiview_window.cpp` viene compilato). Primo run verde (24/10/2026, con libobs 32.2.0 dal PPA allora disponibile), Qt 6.10.2, `-Werror` e 3 test su 3. Sui runner 26.04 apt chiede gli indici `amd64v3`, che il PPA lascia vuoti, e offre solo l'obs-studio di Ubuntu (32.1.0): per questo il job scarica il `.deb` dall'indice `amd64` del PPA (HTTPS, SHA256 controllato, ma senza verifica della firma GPG) e lo installa con apt. Dal 3/11/2026 il PPA offre per 26.04 solo OBS 33.0.0 (il `.deb` 32.2.0 per `resolute` non c'e' piu'), quindi il job compila contro libobs 33 e fallisce se la libobs del PPA non e' la 33. Un `.so` compilato contro libobs 33 viene rifiutato da OBS 32 (i moduli compilati con una libobs piu' nuova sono scartati): per questo la release non ha piu' lo zip Ubuntu 26.04 per OBS 32, e chi usa OBS 32 su Linux prende lo zip Ubuntu 24.04. `buildspec.json` resta su OBS 32.1.2 per Windows e macOS: la stessa DLL Windows e' stata provata su OBS 33.0.0. Il `.so` per 26.04 non e' mai stato avviato in OBS.
+`ubuntu-26`: OBS 33 ya no admite Ubuntu 24.04 y su PPA apunta a 26.04 (Qt >= 6.10, por lo que se compila la ruta Wayland de `multiview_window.cpp`). La primera ejecución correcta fue el 24/10/2026, con libobs 32.2.0 del PPA disponible entonces, Qt 6.10.2, `-Werror` y 3 de 3 pruebas. En los runners 26.04, apt solicita índices `amd64v3`, que el PPA deja vacíos, y solo ofrece el OBS Studio de Ubuntu (32.1.0). Por eso el job descarga el paquete `.deb` del índice `amd64` del PPA por HTTPS, comprueba su SHA256 (sin verificar la firma GPG) y lo instala con apt. Desde el 3/11/2026, el PPA solo ofrece OBS 33.0.0 para 26.04; el paquete `.deb` 32.2.0 para `resolute` ya no está. El job compila contra libobs 33 y falla si cambia la versión principal. OBS 32 rechaza un `.so` compilado contra libobs 33, así que ya no se publica un ZIP de Ubuntu 26.04 para OBS 32; quienes usen OBS 32 en Linux deben instalar el ZIP de Ubuntu 24.04. `buildspec.json` sigue usando OBS 32.1.2 para Windows y macOS; la misma DLL de Windows también se probó en OBS 33.0.0. El `.so` para 26.04 no se ha ejecutado dentro de OBS.
 
-Ogni job: checkout, configure col preset CI, build `RelWithDebInfo`, `ctest --output-on-failure -C RelWithDebInfo` (i test non richiedono OBS ne' Qt), upload del plugin. I preset CI attivano `CMAKE_COMPILE_WARNING_AS_ERROR`: qualunque warning del compilatore fa fallire la build.
+Cada job descarga el código, configura con el preset de CI, compila en `RelWithDebInfo`, ejecuta `ctest --output-on-failure -C RelWithDebInfo` (las pruebas no requieren OBS ni Qt) y sube el plugin. Los presets de CI activan `CMAKE_COMPILE_WARNING_AS_ERROR`: cualquier warning del compilador falla el build.
 
-- Windows e macOS: la configure scarica OBS 32.1.2, obs-deps e Qt6 (2025-08-23) secondo `buildspec.json` (hash verificati) e compila libobs/frontend-api da sorgente, come obs-plugintemplate. Il preset `windows-x64` nomina il generatore "Visual Studio 18 2026" (quello locale); il runner ha VS 2022, quindi il workflow passa `-G "Visual Studio 17 2022" -A x64`.
-- Ubuntu: nessuna dipendenza scaricata da CMake; libobs/frontend-api vengono dal PPA `ppa:obsproject/obs-studio`, Qt6 da Ubuntu (stessi pacchetti di obs-plugintemplate).
-- Permessi: solo `contents: read`. Nessun secret, nessuna firma, notarizzazione o installer. Le release le fa `release.yml` (sotto). Concurrency: un run nuovo sullo stesso ref annulla quello in corso. Le action usate sono `actions/checkout@v4` e `actions/upload-artifact@v4`.
-- libcurl (verifica aggiornamenti): `find_package(CURL REQUIRED)` -> `CURL::libcurl`. Windows: obs-deps (`.deps/obs-deps-*/lib/cmake/CURL`, libcurl 8.12.1 con Schannel; a runtime si usa la `libcurl.dll` che OBS installa accanto a `obs64.exe`, lo zip non ne contiene una). macOS: libcurl dell'SDK (come il frontend di OBS). Ubuntu: `libcurl4-openssl-dev` nella lista apt di `build.yml` (anche per le release, che riusano `build.yml`); a runtime `libcurl4`, dipendenza di OBS.
-- Il segnaposto di `qlalr.exe` (vedi `dev-environment-notes.md`) serve solo in locale: sui runner il vero `qlalr.exe` e' ok e non va replicato.
+- Windows y macOS: la configuración descarga OBS 32.1.2, obs-deps y Qt6 (2025-08-23), según los hashes de `buildspec.json`, y compila libobs/frontend-api desde el código fuente, como obs-plugintemplate. El preset `windows-x64` especifica "Visual Studio 18 2026" (el generador local); el runner tiene VS 2022, por lo que el workflow usa `-G "Visual Studio 17 2022" -A x64`.
+- Ubuntu: CMake no descarga dependencias; libobs/frontend-api vienen del PPA `ppa:obsproject/obs-studio` y Qt6 de Ubuntu (los mismos paquetes que obs-plugintemplate).
+- Permisos: solo `contents: read`. No hay secretos, firma, notarización ni instalador. Las publicaciones las realiza `release.yml`. Una ejecución nueva para la misma referencia cancela la anterior. Se usan `actions/checkout@v4` y `actions/upload-artifact@v4`.
+- libcurl (búsqueda de actualizaciones): `find_package(CURL REQUIRED)` -> `CURL::libcurl`. Windows usa obs-deps (`.deps/obs-deps-*/lib/cmake/CURL`, libcurl 8.12.1 con Schannel); en tiempo de ejecución se usa la `libcurl.dll` que OBS instala junto a `obs64.exe`, no incluida en el ZIP. macOS usa libcurl del SDK, como el frontend de OBS. Ubuntu instala `libcurl4-openssl-dev` en `build.yml`; en tiempo de ejecución usa `libcurl4`, dependencia de OBS.
+- El marcador de `qlalr.exe` (consulta `dev-environment-notes.md`) solo se necesita en local; en los runners está disponible el ejecutable real.
 
-## Release (`.github/workflows/release.yml`)
+## Publicación (`.github/workflows/release.yml`)
 
-Parte solo al push di un tag `v*.*.*`; per ora il tag deve essere numerico, `vMAJOR.MINOR.PATCH` (es. `v0.2.0`): `cmake/common/bootstrap.cmake` passa `version` di `buildspec.json` a `project(VERSION ...)`, che accetta solo numeri, quindi una pre-release (`0.2.0-rc.1`) non si puo' costruire e il job `check` rifiuta un tag non numerico. `build.yml` ora parte per i push sui branch (non sui tag), per le pull request, a mano e come workflow riusabile (`workflow_call`): il workflow di release lo richiama, quindi build, test e artifact sono identici e un tag compila una volta sola.
+Se inicia al enviar una etiqueta `v*.*.*`. Por ahora debe ser numérica, `vMAJOR.MINOR.PATCH` (por ejemplo, `v0.2.0`): `cmake/common/bootstrap.cmake` pasa la versión de `buildspec.json` a `project(VERSION ...)`, que solo acepta números, así que `check` rechaza versiones preliminares como `0.2.0-rc.1`. `build.yml` se ejecuta en push a ramas, pull requests, manualmente y como workflow reutilizable (`workflow_call`); la publicación lo invoca para compilar y probar una sola vez.
 
-| Job | Cosa fa | Permessi |
+| Job | Función | Permisos |
 | --- | --- | --- |
-| `check` | il tag deve essere `vMAJOR.MINOR.PATCH`; senza `v` deve essere uguale a `version` di `buildspec.json` (letto con `jq`), e `CHANGELOG.md` deve avere una sezione `## <versione>` non vuota (`.github/scripts/changelog-section.sh`); altrimenti fallisce subito con un messaggio chiaro | `contents: read` |
-| `build` | `uses: ./.github/workflows/build.yml` (i tre job Windows / macOS / Ubuntu con ctest e upload) | `contents: read` |
-| `release` | scarica gli artifact, crea gli zip, `SHA256SUMS.txt`, estrae le note dalla sezione del CHANGELOG (righe CRLF ripulite, i `## ` dentro i blocchi di codice non contano) e pubblica con `.github/scripts/publish-release.sh`: se esiste gia' una release pubblicata per il tag fallisce; altrimenti crea una bozza (`gh release create --draft --verify-tag`) o riusa quella lasciata da un run fallito, carica gli asset (`gh release upload --clobber`), controlla che i nomi siano esattamente quelli attesi e solo allora pubblica (`gh release edit --draft=false`). Le bozze non sono mai proposte dalla verifica aggiornamenti | `contents: write`, solo qui |
+| `check` | Comprueba que la etiqueta tenga formato `vMAJOR.MINOR.PATCH`, coincida con `version` en `buildspec.json` (leída con `jq`) y que `CHANGELOG.md` tenga una sección `## <versión>` no vacía (`.github/scripts/changelog-section.sh`). | `contents: read` |
+| `build` | Ejecuta `uses: ./.github/workflows/build.yml` (Windows, macOS y Ubuntu, con pruebas y carga de artefactos). | `contents: read` |
+| `release` | Descarga artefactos, crea ZIP y `SHA256SUMS.txt`, extrae las notas de `CHANGELOG.md` y publica con `.github/scripts/publish-release.sh`. Una publicación existente para la etiqueta hace fallar el job; si ya hay un borrador de una ejecución fallida, se reutiliza. Comprueba los nombres de los artefactos antes de publicar. | `contents: write`, solo en este job |
 
-Asset (layout pensato per estrarre lo zip direttamente nella cartella dei plugin):
+Los ZIP están organizados para extraerse directamente en la carpeta de plugins de OBS:
 
-- `obs-multiview-pro-<versione>-windows-x64-obs33.zip`: `obs-multiview-pro/obs-multiview-pro.dll` + `.pdb` e `obs-multiview-pro/data/locale/*.ini` (layout nuovo di OBS 33, in `C:\ProgramData\obs-studio\plugins\`).
-- `obs-multiview-pro-<versione>-windows-x64-obs32.zip`: `obs-multiview-pro/bin/64bit/obs-multiview-pro.dll` + `.pdb` e `obs-multiview-pro/data/locale/*.ini` (layout per OBS 32; OBS 33 lo segna "Legacy"). La DLL e' la stessa dei due zip (compilata contro OBS 32.1.2, provata anche su OBS 33.0.0); il job `release` controlla che ogni zip abbia solo il proprio layout (una DLL in entrambe le cartelle farebbe dire a OBS 33 "skipping legacy plugin").
-- `obs-multiview-pro-<versione>-macos-universal.zip`: il bundle `obs-multiview-pro.plugin` zippato con `ditto` (artifact di `build.yml`, rinominato); i file di lingua sono in `Contents/Resources/locale/` e il job macOS fallisce se manca `en-US.ini`.
-- `obs-multiview-pro-<versione>-ubuntu-24.04-x86_64.zip`: `obs-multiview-pro/bin/64bit/obs-multiview-pro.so` e `obs-multiview-pro/data/locale/*.ini`.
-- `obs-multiview-pro-<versione>-ubuntu-26.04-x86_64-obs33.zip`: `obs-multiview-pro/obs-multiview-pro.so` e `obs-multiview-pro/data/locale/*.ini` (layout nuovo di OBS 33; per OBS 33 la cartella e' `$XDG_DATA_HOME/obs-studio/plugins/`, in genere `~/.local/share/obs-studio/plugins/`, ricavata dal loader di OBS 33 perche' la KB di OBS ancora non la documenta).
-- `SHA256SUMS.txt`: `sha256sum` dei cinque zip.
+- `obs-multiview-pro-<versión>-windows-x64-obs33.zip`: `obs-multiview-pro/obs-multiview-pro.dll`, `.pdb` y `obs-multiview-pro/data/locale/*.ini` (estructura nueva de OBS 33, en `C:\ProgramData\obs-studio\plugins\`).
+- `obs-multiview-pro-<versión>-windows-x64-obs32.zip`: `obs-multiview-pro/bin/64bit/obs-multiview-pro.dll`, `.pdb` y `obs-multiview-pro/data/locale/*.ini` (OBS 32; OBS 33 marca esta estructura como heredada). Ambos ZIP usan la misma DLL, compilada contra OBS 32.1.2 y probada también en OBS 33.0.0. El job verifica que cada ZIP solo contenga su propia estructura.
+- `obs-multiview-pro-<versión>-macos-universal.zip`: bundle `obs-multiview-pro.plugin` comprimido con `ditto`; las traducciones están en `Contents/Resources/locale/`.
+- `obs-multiview-pro-<versión>-ubuntu-24.04-x86_64.zip`: `obs-multiview-pro/bin/64bit/obs-multiview-pro.so` y `obs-multiview-pro/data/locale/*.ini`.
+- `obs-multiview-pro-<versión>-ubuntu-26.04-x86_64-obs33.zip`: `obs-multiview-pro/obs-multiview-pro.so` y `obs-multiview-pro/data/locale/*.ini` (estructura OBS 33; normalmente se instala en `$XDG_DATA_HOME/obs-studio/plugins/`, habitualmente `~/.local/share/obs-studio/plugins/`).
+- `SHA256SUMS.txt`: checksums `sha256sum` de los cinco ZIP.
 
-File di lingua (`data/locale/*.ini`): `target_install_resources` del template li copia nella rundir accanto al plugin (`rundir/<CONFIG>/obs-multiview-pro/locale/` su Windows e Linux) e nel bundle macOS (`Contents/Resources/locale/`). Il job `release` li sposta in `obs-multiview-pro/data/locale/`, la cartella dati che OBS associa a `obs-multiview-pro/bin/64bit/` (`OBSBasic.cpp`, `AddExtraModulePaths`), e fallisce se un artifact Windows o Linux non contiene `en-US.ini`. Senza i file di lingua il plugin funziona ma menu e riquadri mostrano le chiavi (`Menu.Layout`) e il log dice `locale files not found`.
+Los recursos de idioma (`data/locale/*.ini`) se copian mediante `target_install_resources`: al directorio de ejecución junto al plugin (`rundir/<CONFIG>/obs-multiview-pro/locale/` en Windows y Linux) y al bundle de macOS (`Contents/Resources/locale/`). La publicación los coloca en `obs-multiview-pro/data/locale/`, la carpeta de datos asociada por OBS a `obs-multiview-pro/bin/64bit/`. El build y la publicación comprueban que estén `en-US.ini` y `es-ES.ini`. Si faltan los locales, el plugin puede cargarse y usa el texto español embebido; el log registra `locale files not found` y advierte por cada clave sin traducción.
 
-Nessuna action di terze parti: `actions/checkout@v4`, `actions/upload-artifact@v4`, `actions/download-artifact@v4` e `gh` (preinstallato sui runner, token `github.token`).
+No se usan actions de terceros además de `actions/checkout@v4`, `actions/upload-artifact@v4`, `actions/download-artifact@v4` y `gh` (preinstalado en los runners; usa `github.token`).
 
-Per pubblicare: rinominare `## Unreleased` in `## <versione>` nel CHANGELOG, portare `version` di `buildspec.json` alla stessa versione, commit, poi `git tag v<versione>` e push del tag.
+Para publicar: cambia `## Unreleased` por `## <versión>` en `CHANGELOG.md`, actualiza `version` en `buildspec.json` al mismo número, crea un commit, luego ejecuta `git tag v<versión>` y envía la etiqueta.
 
-Verifiche fatte senza eseguirlo: struttura YAML con un controllo in Python (nessun PyYAML: parser del sottoinsieme usato; job, `needs`, `uses` versionati, `workflow_call` presente), estrazione delle note provata in locale su un CHANGELOG di prova (sezione presente, `v`/`[...]`/testo dopo la versione, sezione mancante o vuota -> errore), passi di packaging e pubblicazione eseguiti in locale con artifact finti e un `gh` simulato con stato (nomi e contenuto degli zip, checksum; tag nuovo -> bozza, upload, controllo, pubblicazione; secondo run su release pubblicata -> errore; bozza parziale -> riusata e completata; bozza con un asset estraneo -> errore prima di pubblicare); estrazione delle note provata anche su un CHANGELOG CRLF con `## ` dentro blocchi ``` e ~~~. Percorsi controllati contro `CMakePresets.json` e gli upload di `build.yml` (`build_x64/rundir/RelWithDebInfo`, `build_macos/rundir/RelWithDebInfo/*.plugin`, `build_x86_64/rundir/RelWithDebInfo/*.so`).
+Verificaciones que se hicieron sin ejecutar una publicación real: estructura YAML con un parser local del subconjunto utilizado (sin PyYAML), extracción de notas con un CHANGELOG de prueba y pasos de empaquetado/publicación con artefactos ficticios y un `gh` simulado. Se comprobaron nombres y contenido de ZIP, checksums, publicación nueva, reintento de borrador, rechazo de publicaciones ya existentes y contenido inesperado. También se probó extracción desde un CHANGELOG CRLF con encabezados dentro de bloques de código. Las rutas se contrastaron con `CMakePresets.json` y las cargas de `build.yml`.
 
-Da controllare al primo tag:
+Al publicar por primera vez, comprueba: que `check` valide versión y CHANGELOG; que pasen los jobs reutilizables; que los artefactos descargados incluyan los binarios y locales esperados; y que el borrador reciba los cinco ZIP, supere la comprobación de nombres y se publique. En Ubuntu, confirma que `libcurl4-openssl-dev` se encuentre con `find_package(CURL)`; en macOS, que `find_package(CURL)` encuentre libcurl del SDK o de obs-deps para arm64 y x86_64.
 
-1. Il job `check` legge la versione (jq) e trova la sezione del CHANGELOG.
-2. Il workflow riusabile parte con i permessi `contents: read` e i tre job passano come in `build.yml`.
-3. Gli artifact scaricati stanno in `artifacts/<nome-artifact>/` con i file attesi (un `.dll` + `.pdb`, un `.plugin.zip`, un `.so`); il job elenca i file e il contenuto degli zip nel log.
-4. La bozza viene creata, riceve i 4 asset, il controllo dei nomi passa e la release diventa pubblica. `gh release view <tag>` deve trovare anche una bozza (gh cerca le bozze per nome del tag); se non la trova, un secondo run creerebbe una seconda bozza: in quel caso eliminare la bozza a mano.
-5. Ubuntu: `libcurl4-openssl-dev` installato da apt e trovato da `find_package(CURL)`; macOS: `find_package(CURL)` trova la libcurl dell'SDK (come fa OBS stesso) o quella di obs-deps se presente, universale arm64+x86_64.
+## Estado y áreas sin probar en ejecución
 
-## Stato e aree mai eseguite
+`build.yml` compila y ejecuta pruebas unitarias en Windows, macOS y Ubuntu en cada push. Las pruebas no requieren OBS ni Qt. **Solo se ha probado la ejecución en Windows 11 con OBS 32.2 y 33.0.0.** En macOS y Linux el plugin compila con `-Werror`, pero todavía no se ha iniciado dentro de OBS.
 
-`build.yml` compila e lancia i test unitari su Windows, macOS e Ubuntu a ogni push. I test non richiedono OBS ne' Qt: **solo Windows 11 con OBS 32.2 e 33.0.0 e' stato provato in esecuzione**. Su macOS e Linux il plugin e' compilato (con `-Werror`) ma non e' mai stato avviato dentro OBS.
+- Creación de la superficie en `src/multiview_window.cpp`: macOS usa Metal; Linux X11, OpenGL. Wayland requiere Qt >= 6.9; la versión de Ubuntu 24.04 usa Qt 6.4 y deja la ventana vacía en Wayland (inicia OBS con `QT_QPA_PLATFORM=xcb`). La versión Ubuntu 26.04 usa Qt 6.10 e incluye la ruta Wayland, aún sin probar en ejecución.
+- Fuentes (`Helvetica` en macOS, `Monospace`/`Sans Serif` en Linux): las métricas de las etiquetas pueden diferir de Windows.
+- Renderizado en Metal y OpenGL: solo se ha probado Direct3D 11.
+- Búsqueda de actualizaciones: libcurl del sistema en macOS y Linux, todavía sin probar.
 
-- Creazione del display in `src/multiview_window.cpp`: macOS (`gs_window.view = (id)winId()`, Metal) e Linux X11 (`gs_window.id` + `obs_get_nix_platform_display()`, OpenGL). Wayland funziona solo con Qt >= 6.9; la release per Ubuntu usa Qt 6.4, quindi sotto Wayland la finestra resta vuota (avviare OBS con `QT_QPA_PLATFORM=xcb`).
-- Font dei testi (`Helvetica` su macOS, `Monospace`/`Sans Serif` su Linux): le metriche delle etichette possono differire da Windows.
-- Rendering su Metal e OpenGL: solo Direct3D 11 e' stato provato.
-- Verifica aggiornamenti: libcurl di sistema su macOS e Linux, mai eseguita.
-
-Se qualcosa si rompe in CI: con `-Werror` il primo errore su macOS/Linux e' di solito un warning clang/gcc (MSVC e' meno severo). Su macOS il job richiede Xcode >= 16.0 (`cmake/macos/compilerconfig.cmake`). Il file `cmake/macos/enable-swift.cmake` serve finche' si compila con i sorgenti di OBS 32.1 (OBS 32.2 abilita Swift da solo).
+Si algo falla en CI: con `-Werror`, el primer error en macOS/Linux suele ser un warning de clang/gcc (MSVC es menos estricto). El job de macOS requiere Xcode >= 16.0 (`cmake/macos/compilerconfig.cmake`). `cmake/macos/enable-swift.cmake` es necesario mientras se compila con OBS 32.1; OBS 32.2 activa Swift por sí mismo.

@@ -45,6 +45,15 @@ jobs:
       - name: Build
         run: cmake --build --preset windows-ci-x64 --parallel
 
+      - name: Verify locale resources
+        run: |
+          $localeDir = "build_x64/rundir/$env:BUILD_CONFIG/obs-multiview-pro/locale"
+          foreach ($locale in @("en-US.ini", "es-ES.ini")) {
+            if (-not (Test-Path "$localeDir/$locale")) {
+              throw "Missing locale resource: $localeDir/$locale"
+            }
+          }
+
       - name: Test
         run: ctest --test-dir build_x64 --output-on-failure -C $env:BUILD_CONFIG
 
@@ -96,6 +105,7 @@ jobs:
           for bundle in build_macos/rundir/RelWithDebInfo/*.plugin; do
             # The locale files travel inside the bundle (Contents/Resources).
             test -f "$bundle/Contents/Resources/locale/en-US.ini" || { echo "::error::$bundle has no Contents/Resources/locale/en-US.ini"; exit 1; }
+            test -f "$bundle/Contents/Resources/locale/es-ES.ini" || { echo "::error::$bundle has no Contents/Resources/locale/es-ES.ini"; exit 1; }
             ditto -c -k --keepParent "$bundle" "dist/$(basename "$bundle").zip"
           done
           ls -l dist
@@ -146,6 +156,11 @@ jobs:
 
       - name: Build
         run: cmake --build --preset ubuntu-ci-x86_64 --parallel
+
+      - name: Verify locale resources
+        run: |
+          test -f build_x86_64/rundir/RelWithDebInfo/obs-multiview-pro/locale/en-US.ini
+          test -f build_x86_64/rundir/RelWithDebInfo/obs-multiview-pro/locale/es-ES.ini
 
       - name: Test
         run: ctest --test-dir build_x86_64 --output-on-failure -C "$BUILD_CONFIG"
@@ -217,6 +232,11 @@ jobs:
 
       - name: Build
         run: cmake --build --preset ubuntu-ci-x86_64 --parallel
+
+      - name: Verify locale resources
+        run: |
+          test -f build_x86_64/rundir/RelWithDebInfo/obs-multiview-pro/locale/en-US.ini
+          test -f build_x86_64/rundir/RelWithDebInfo/obs-multiview-pro/locale/es-ES.ini
 
       - name: Test
         run: ctest --test-dir build_x86_64 --output-on-failure -C "$BUILD_CONFIG"

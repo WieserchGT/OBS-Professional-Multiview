@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/obs-multiview-pro/locale">
+    <file alias="es-ES.ini">es-ES.ini</file>
+  </qresource>
+</RCC>
